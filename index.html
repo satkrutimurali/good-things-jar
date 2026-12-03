@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our Good Things Jar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, a little sparkly; written like a friend.
+   IDEA: one glass jar on a shared shelf that a group of friends fills together, a note a day.
+   PICTURE: a big glass jar SVG filling with folded notes in each friend's colour; notes drop in.
+   COLOUR and TYPE: blush pink ground, plum ink, hot pink accent, pastel papers; Fredoka titles, Nunito body, Caveat handwriting.
+   LAYOUT: title, jar beside the write card; friends row and activity grid below; opened jar becomes a wall of notes. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffe9f0,#1e1030);--ink:light-dark(#2b1640,#fbeaf2);--soft:light-dark(#6b4d7a,#c9b2d6);
+--card:light-dark(#ffffff,#2c1a44);--line:light-dark(#f3c6d6,#46305f);--pink:#ff4f8b;--pinkd:light-dark(#d62f6b,#ff7aa8);
+--ok:light-dark(#1f8a5b,#6fe0a8);--glass:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.08));--glassline:light-dark(#c98aa6,#8a6aa8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1180px;margin:0 auto}
+h1{font:600 clamp(32px,5vw,50px)/1.05 Fredoka,system-ui,sans-serif;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--soft);margin:0;max-width:62ch}
+.main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;margin-top:20px}
+.jarbox{position:relative;display:flex;justify-content:center}
+#jar{width:100%;max-width:400px;height:auto;overflow:visible}
+.count{position:absolute;bottom:4px;left:0;right:0;text-align:center;font:600 17px Fredoka;color:var(--soft)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,28px)}
+.card h2,.card h3{font:600 24px/1.2 Fredoka;margin:0 0 4px}.card h3{font-size:20px;margin-bottom:12px}
+.day{font-weight:700;margin:0 0 12px;color:var(--pinkd)}.day.done{color:var(--ok)}
+label{display:block;font-weight:700;margin:12px 0 6px}
+textarea,input{width:100%;font:16px Nunito;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px}
+textarea{min-height:110px;resize:vertical;font:22px/1.3 Caveat,cursive}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sw{width:44px;height:44px;border-radius:12px;border:3px solid transparent;cursor:pointer}
+.sw[aria-pressed=true]{border-color:var(--ink)}
+.btn{min-height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--pink);color:#fff;font:600 18px Fredoka;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.link{background:none;border:0;color:var(--soft);text-decoration:underline;font:inherit;cursor:pointer;min-height:44px;padding:0 4px}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.msg{min-height:24px;margin:10px 0 0;font-weight:600}
+.open{margin-top:22px;padding-top:18px;border-top:2px dashed var(--line)}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;margin-top:28px}
+.friends{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.friends li{display:flex;align-items:center;gap:10px}
+.friends .dot{width:16px;height:16px;border-radius:50%;flex:none;border:2px solid rgba(43,22,64,.25)}
+.friends .nm{font-weight:700;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.friends .st{font-size:14px;color:var(--soft);white-space:nowrap}.friends .st.ok{color:var(--ok);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(26,minmax(0,1fr));gap:4px}
+.grid i{aspect-ratio:1;border-radius:4px;background:var(--line)}
+.grid i.l1{background:#ffb3cc}.grid i.l2{background:#ff7fa9}.grid i.l3{background:var(--pink)}
+.grid i.now{outline:2px solid var(--ink);outline-offset:1px}
+.legend{font-size:14px;color:var(--soft);margin-top:10px}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-top:18px}
+.note{position:relative;padding:18px 16px 14px;border-radius:6px;color:#2b1640;box-shadow:0 6px 14px rgba(43,22,64,.18);animation:pop .5s ease both}
+.note p{margin:0 0 8px;font:24px/1.2 Caveat,cursive;overflow-wrap:anywhere}
+.note small{font-weight:700;opacity:.75}
+.note .x{position:absolute;top:2px;right:2px;width:36px;height:36px;border:0;background:none;font:20px Nunito;color:#2b1640;opacity:.5;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Nunito;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.drop{animation:drop .7s cubic-bezier(.3,1.4,.6,1) both}
+@keyframes drop{from{transform:translateY(-260px)}to{transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.8) rotate(-4deg)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.drop,.note{animation:none}}
+.hidden{display:none!important}
+.status{color:var(--soft);font-size:14px;margin-top:20px}
+@media(max-width:760px){.main,.lower{grid-template-columns:1fr}#jar{max-width:300px}.grid{grid-template-columns:repeat(13,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1 id="title">Our Good Things Jar</h1>
+  <p class="sub">Every day, each of us drops in one good thing. No peeking. On New Year's Eve we open the jar together and read about all the good stuff. Just add your name. Your notes save automatically.</p>
+
+  <section id="closed" class="main">
+    <div class="jarbox">
+      <svg id="jar" viewBox="0 0 300 390" role="img" aria-label="Glass jar with folded notes">
+        <defs><clipPath id="inside"><path d="M62 92 Q50 104 50 130 L50 345 Q50 372 78 372 L222 372 Q250 372 250 345 L250 130 Q250 104 238 92 Z"/></clipPath></defs>
+        <ellipse cx="150" cy="378" rx="118" ry="10" fill="rgba(43,22,64,.15)"/>
+        <path d="M62 92 Q50 104 50 130 L50 345 Q50 372 78 372 L222 372 Q250 372 250 345 L250 130 Q250 104 238 92 Z" fill="var(--glass)" stroke="var(--glassline)" stroke-width="4"/>
+        <g id="notes" clip-path="url(#inside)"></g>
+        <path d="M72 130 L72 330" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".55"/>
+        <path d="M88 130 L88 200" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".4"/>
+        <rect x="70" y="58" width="160" height="36" rx="10" fill="#ff4f8b"/>
+        <rect x="70" y="58" width="160" height="12" rx="6" fill="#ff86ad"/>
+        <rect x="104" y="160" width="92" height="52" rx="8" fill="#fff7d6" stroke="#e8c96a" stroke-width="2" transform="rotate(-3 150 186)"/>
+        <text id="jlabel" x="150" y="196" text-anchor="middle" font-family="Caveat,cursive" font-size="30" font-weight="700" fill="#2b1640" transform="rotate(-3 150 186)"></text>
+      </svg>
+      <div class="count" id="count"></div>
+    </div>
+
+    <div class="card">
+      <div id="join" class="hidden">
+        <h2>Join the jar</h2>
+        <div id="pick" class="hidden"><label>Already in? Tap your name</label><div class="chips" id="names" style="margin-top:0"></div></div>
+        <form id="jf">
+          <label for="nm">New here? What should friends call you?</label>
+          <input id="nm" maxlength="24" placeholder="Your name" required>
+          <div class="row" style="margin-top:16px"><button class="btn" type="submit">Join</button></div>
+        </form>
+      </div>
+      <div id="write" class="hidden">
+        <h2 id="hi">Today's good thing</h2>
+        <p class="day" id="day"></p>
+        <form id="f">
+          <label for="t">What went well today?</label>
+          <textarea id="t" maxlength="280" placeholder="Laughed so hard at lunch my juice came out my nose" required></textarea>
+          <label>Your paper colour</label>
+          <div class="row" id="sws"></div>
+          <div class="row" style="margin-top:18px"><button class="btn" type="submit">Fold it in</button><button class="link hidden" type="button" id="undo">Undo</button></div>
+          <p class="msg" id="msg" aria-live="polite"></p>
+        </form>
+        <button class="link" id="out" type="button">Not you? Switch</button>
+      </div>
+      <p id="ro" class="hidden">Can't connect to the jar right now. Reload the page to try again.</p>
+      <div class="open">
+        <button class="btn ghost" id="openBtn" type="button"></button>
+        <button class="link" id="early" type="button">Open early</button>
+        <div id="sure" class="hidden"><p>Sure? It only opens for you, and it's way more fun together on New Year's Eve.</p><div class="row"><button class="btn" id="yes" type="button">Yes, open it</button><button class="link" id="no" type="button">Keep waiting</button></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="opened" class="hidden">
+    <div class="row" style="margin-top:20px"><button class="btn" id="close" type="button">Put them back</button><button class="btn ghost" id="copy" type="button">Copy all</button><span id="copied" class="msg"></span></div>
+    <div class="chips" id="chips"></div>
+    <div class="wall" id="wall"></div>
+  </section>
+
+  <section class="lower">
+    <div class="card"><h3>Who's in</h3><ul class="friends" id="friends"></ul></div>
+    <div class="card"><h3 id="acth">Our year so far</h3><div class="grid" id="grid"></div><p class="legend" id="legend">Each square is a week. Darker means more good things that week.</p></div>
+  </section>
+  <p class="status" id="status">Loading the jar…</p>
+</div>
+
+<script type="module">
+// ===== PASTE YOUR FIREBASE CONFIG HERE (see README) =====
+const firebaseConfig = {
+  apiKey: "AIzaSyCq5zUgrU7sgNvoKsqFgAgO0IRHIXWtYg0",
+  authDomain: "new-years-jar.firebaseapp.com",
+  projectId: "new-years-jar",
+  storageBucket: "new-years-jar.firebasestorage.app",
+  messagingSenderId: "70917222898",
+  appId: "1:70917222898:web:eabe0e3133de9616d3bb6b"
+};
+// =======================================================
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInAnonymously,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,setDoc,updateDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+{
+const $=id=>document.getElementById(id);
+const COLORS=['#fff1a8','#ffc2d6','#bdf0d8','#c9d8ff','#ffd6a8','#e3c9ff'];
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c)};
+const today=new Date();today.setHours(0,0,0,0);
+const TODAY=ymd(today);
+const weekOf=d=>Math.min(51,Math.floor((d-new Date(d.getFullYear(),0,1))/864e5/7));
+const pretty=s=>parse(s).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+const paper=c=>COLORS.includes(c)?c:COLORS[0];
+// The jar is the calendar year; it opens on Dec 31 of that year
+const YEAR=today.getFullYear();
+const DAILY=YEAR===2026; // our first jar runs through December 2026, so show days
+
+let owner=null,notes=[],members={},me=null,color=COLORS[0],justAdded=null,undoTimer=null,isOpen=false,filter='all',db=null,auth=null,canWrite=true;
+
+const jarNotes=()=>notes.filter(n=>parse(n.date).getFullYear()===YEAR).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.created-b.created);
+const nameOf=uid=>(members[uid]&&members[uid].name)||'A friend';
+function rnd(seed){let x=Math.sin(seed*9301+49297)*233280;return x-Math.floor(x)}
+function streak(uid){
+  const days=new Set(notes.filter(n=>n.uid===uid).map(n=>n.date));
+  let d=new Date(today),s=0;if(!days.has(ymd(d)))d.setDate(d.getDate()-1);
+  while(days.has(ymd(d))){s++;d.setDate(d.getDate()-1)}return s;
+}
+
+function drawJar(){
+  const list=jarNotes();
+  $('notes').innerHTML=list.map((n,i)=>{
+    const row=Math.floor(i/6),c=i%6,s=i+7;
+    const x=58+c*31+(row%2?15:0)+rnd(s)*8,y=344-row*19-rnd(s+7)*6,r=Math.round(rnd(s+3)*50-25);
+    return `<g${n.id===justAdded?' class="drop"':''}><g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r})"><rect x="-17" y="-11" width="34" height="22" rx="3" fill="${paper(n.color)}" stroke="rgba(43,22,64,.25)"/><path d="M-17 0 H17" stroke="rgba(43,22,64,.2)"/></g></g>`;
+  }).join('');
+  $('jlabel').textContent=YEAR;
+  $('count').textContent=list.length===1?'1 good thing inside':list.length+' good things inside';
+}
+function drawFriends(){
+  const ul=$('friends');ul.innerHTML='';
+  const ids=Object.keys(members).sort((a,b)=>(members[a].joined||0)-(members[b].joined||0));
+  if(!ids.length){const li=document.createElement('li');li.textContent='Nobody yet. Be the first!';ul.append(li);return}
+  for(const id of ids){
+    const li=document.createElement('li'),dot=document.createElement('span'),nm=document.createElement('span'),st=document.createElement('span');
+    dot.className='dot';dot.style.background=paper(members[id].color);
+    nm.className='nm';nm.textContent=nameOf(id)+(id===me?' (you)':'');
+    const done=notes.some(n=>n.uid===id&&n.date===TODAY),k=streak(id);
+    st.className='st'+(done?' ok':'');
+    st.textContent=(done?'added today':'not yet today')+(k>1?' · '+k+'-day streak':'');
+    li.append(dot,nm,st);ul.append(li);
+  }
+}
+function drawGrid(){
+  if(DAILY){
+    const per=new Array(31).fill(0);
+    jarNotes().forEach(n=>{const d=parse(n.date);if(d.getMonth()===11)per[d.getDate()-1]++});
+    const nowD=today.getMonth()===11?today.getDate()-1:-1;
+    $('grid').innerHTML=per.map((c,i)=>`<i class="${c>=6?'l3':c>=3?'l2':c>0?'l1':''}${i===nowD?' now':''}" title="Dec ${i+1}: ${c}"></i>`).join('');
+    $('acth').textContent='Our December so far';$('legend').textContent='Each square is a day. Darker means more good things that day.';
+    return;
+  }
+  const per=new Array(52).fill(0);
+  jarNotes().forEach(n=>{const d=parse(n.date);if(d.getFullYear()===YEAR)per[weekOf(d)]++});
+  const nowW=today.getFullYear()===YEAR?weekOf(today):-1;
+  $('grid').innerHTML=per.map((c,w)=>`<i class="${c>=10?'l3':c>=4?'l2':c>0?'l1':''}${w===nowW?' now':''}" title="Week ${w+1}: ${c}"></i>`).join('');
+  $('acth').textContent='Our '+YEAR+' so far';
+}
+function drawMe(){
+  const joined=me&&members[me];
+  $('join').classList.toggle('hidden',!canWrite||!owner||!!joined);
+  const ids=Object.keys(members);$('pick').classList.toggle('hidden',!ids.length);
+  const box=$('names');box.innerHTML='';
+  ids.forEach(id=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=members[id].name||'A friend';b.onclick=()=>setMe(id);box.append(b)});
+  $('write').classList.toggle('hidden',!canWrite||!joined);
+  $('ro').classList.toggle('hidden',canWrite);
+  if(joined){
+    $('hi').textContent='Hi '+members[me].name+'!';
+    const done=notes.some(n=>n.uid===me&&n.date===TODAY),k=streak(me);
+    $('day').className='day'+(done?' done':'');
+    $('day').textContent=done?'You added today'+(k>1?' · '+k+'-day streak!':'. Add another if you like.'):'Nothing from you today yet.';
+    color=paper(members[me].color);
+    for(const s of $('sws').children)s.setAttribute('aria-pressed',s.dataset.c===color);
+  }
+}
+function drawOpen(){
+  const days=Math.round((new Date(YEAR,11,31)-today)/864e5),btn=$('openBtn');
+  btn.disabled=days>0||!jarNotes().length;
+  btn.textContent=days>0?'We open it Dec 31 · '+days+(days===1?' day':' days')+' to go':'Open the jar together!';
+  $('early').classList.toggle('hidden',days<=0||!jarNotes().length);
+}
+function drawWall(){
+  const ids=[...new Set(jarNotes().map(n=>n.uid))];
+  const ch=$('chips');ch.innerHTML='';
+  [['all','Everyone'],...ids.map(i=>[i,nameOf(i)])].forEach(([v,l])=>{
+    const b=document.createElement('button');b.className='chip';b.type='button';b.textContent=l;
+    b.setAttribute('aria-pressed',filter===v);b.onclick=()=>{filter=v;drawWall()};ch.append(b);
+  });
+  const w=$('wall');w.innerHTML='';
+  jarNotes().filter(n=>filter==='all'||n.uid===filter).forEach((n,i)=>{
+    const d=document.createElement('div');d.className='note';d.style.background=paper(n.color);
+    d.style.transform='rotate('+(rnd(i+3)*4-2).toFixed(1)+'deg)';d.style.animationDelay=Math.min(i*50,1500)+'ms';
+    const p=document.createElement('p');p.textContent=n.text;
+    const s=document.createElement('small');s.textContent=nameOf(n.uid)+' · '+pretty(n.date);
+    d.append(p,s);
+    if(n.owner===owner){const x=document.createElement('button');x.className='x';x.type='button';x.textContent='×';x.setAttribute('aria-label','Remove my note');x.onclick=()=>remove(n.id);d.append(x)}
+    w.append(d);
+  });
+}
+function render(){
+  $('title').textContent='Our '+YEAR+' Good Things Jar';
+  drawJar();drawFriends();drawGrid();drawMe();drawOpen();
+  $('closed').classList.toggle('hidden',isOpen);$('opened').classList.toggle('hidden',!isOpen);
+  if(isOpen)drawWall();
+}
+
+async function remove(id){
+  try{await deleteDoc(doc(db,'notes',id))}catch(e){$('status').textContent='You can only remove notes from the device you wrote them on.'}
+}
+
+$('sws').innerHTML=COLORS.map((c,i)=>`<button type="button" class="sw" style="background:${c}" aria-label="Paper colour ${i+1}" aria-pressed="false" data-c="${c}"></button>`).join('');
+$('sws').onclick=async e=>{
+  const b=e.target.closest('.sw');if(!b||!me||!members[me])return;
+  try{await updateDoc(doc(db,'members',me),{color:b.dataset.c})}catch(err){}
+};
+function setMe(id){me=id;try{id?localStorage.setItem('gtj-me',id):localStorage.removeItem('gtj-me')}catch(e){}render()}
+$('jf').onsubmit=async e=>{
+  e.preventDefault();const name=$('nm').value.trim();if(!name||!db||!owner)return;
+  if(Object.values(members).some(m=>(m.name||'').toLowerCase()===name.toLowerCase())){$('status').textContent='That name is taken. Tap it above if it is you, or pick another.';return}
+  const id='m'+Date.now()+Math.floor(Math.random()*1e3);
+  const used=new Set(Object.values(members).map(m=>m.color));
+  try{await setDoc(doc(db,'members',id),{name,color:COLORS.find(c=>!used.has(c))||COLORS[Object.keys(members).length%COLORS.length],joined:Date.now()});$('nm').value='';setMe(id)}
+  catch(err){$('status').textContent='Could not join. Check your connection and try again.'}
+};
+$('f').onsubmit=async e=>{
+  e.preventDefault();const text=$('t').value.trim();if(!text||!db||!me)return;
+  const id='n'+Date.now()+Math.floor(Math.random()*1e4);
+  justAdded=id;
+  try{await setDoc(doc(db,'notes',id),{id,uid:me,owner,text,date:TODAY,color,jar:YEAR,created:Date.now()})}
+  catch(err){$('msg').textContent=err&&err.code==='quota_exceeded'?'The jar is full!':'Could not save. Try again.';return}
+  $('t').value='';$('msg').textContent='Saved! You can close this tab anytime.';
+  $('undo').classList.remove('hidden');clearTimeout(undoTimer);
+  undoTimer=setTimeout(()=>{$('undo').classList.add('hidden');$('msg').textContent=''},8000);
+};
+$('undo').onclick=()=>{if(justAdded)remove(justAdded);$('undo').classList.add('hidden');$('msg').textContent='Taken back out.';justAdded=null};
+$('openBtn').onclick=()=>{isOpen=true;filter='all';render()};
+$('early').onclick=()=>$('sure').classList.remove('hidden');
+$('no').onclick=()=>$('sure').classList.add('hidden');
+$('yes').onclick=()=>{$('sure').classList.add('hidden');isOpen=true;filter='all';render()};
+$('close').onclick=()=>{isOpen=false;render()};
+$('copy').onclick=async()=>{
+  const txt='Our '+YEAR+' good things\n\n'+jarNotes().map(n=>pretty(n.date)+', '+nameOf(n.uid)+': '+n.text).join('\n');
+  try{await navigator.clipboard.writeText(txt);$('copied').textContent='Copied!'}catch(e){$('copied').textContent='Copy did not work here.'}
+};
+
+render();
+
+$('out').onclick=()=>setMe(null);
+try{me=localStorage.getItem('gtj-me')}catch(e){}
+
+if(firebaseConfig.apiKey==='PASTE_HERE'){
+  $('status').textContent='Setup needed: paste your Firebase config into index.html (see README).';
+}else{
+  const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
+  signInAnonymously(auth).catch(()=>{canWrite=false;render()});
+  let started=false;
+  onAuthStateChanged(auth,user=>{
+    owner=user?user.uid:null;render();
+    if(!user||started)return;started=true;
+    const t=setTimeout(()=>{$('status').textContent="Can't reach the jar yet. It may be out of date."},10000);
+    let ready=new Set();const done=(k,s)=>{if(!s.metadata.fromCache){ready.add(k);if(ready.size===2){clearTimeout(t);$('status').textContent='All saved online. Close the tab anytime; your notes stay in the jar.'}}};
+    const fail=()=>{clearTimeout(t);$('status').textContent='Lost connection to the jar. Reload the page to try again.'};
+    onSnapshot(collection(db,'members'),s=>{members={};s.docs.forEach(x=>members[x.id]=x.data());if(me&&s.metadata.fromCache===false&&!members[me])setMe(null);render();done('m',s)},fail);
+    onSnapshot(collection(db,'notes'),s=>{notes=s.docs.map(x=>x.data());render();done('n',s)},fail);
+  });
+}
+}
+</script>
+</body>
+</html>
