@@ -312,7 +312,7 @@ if(firebaseConfig.apiKey==='PASTE_HERE'){
   $('status').textContent='Setup needed: paste your Firebase config into index.html (see README).';
 }else{
   const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
-  signInAnonymously(auth).catch(()=>{canWrite=false;render()});
+  signInAnonymously(auth).catch(e=>{canWrite=false;render();$('status').textContent='Error: '+((e&&e.code)||'unknown')});
   let started=false;
   onAuthStateChanged(auth,user=>{
     owner=user?user.uid:null;render();
